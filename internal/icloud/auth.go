@@ -37,6 +37,9 @@ func (c *Client) authHeaders(originOverride bool) http.Header {
 	h.Set("X-Apple-OAuth-Response-Mode", "web_message")
 	h.Set("X-Apple-OAuth-Response-Type", "code")
 	h.Set("X-Apple-OAuth-State", c.sess.ClientID)
+	// since December 2026 Apple answers signin/init with a bare 503 without this
+	// header; the web widget sends the same value as the OAuth state
+	h.Set("X-Apple-Frame-Id", c.sess.ClientID)
 	h.Set("X-Apple-Widget-Key", widgetKey)
 	if v := c.data("scnt"); v != "" {
 		h.Set("scnt", v)

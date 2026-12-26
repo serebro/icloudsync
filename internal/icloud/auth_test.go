@@ -60,6 +60,12 @@ func (f *fakeApple) handler(t *testing.T) http.Handler {
 	}
 	mux.HandleFunc("POST /appleauth/auth/signin/init", func(w http.ResponseWriter, r *http.Request) {
 		note(r)
+		if id := r.Header.Get("X-Apple-Frame-Id"); id == "" || id != r.Header.Get("X-Apple-OAuth-State") {
+			// Apple rejects sign-ins without a frame id this way
+			t.Errorf("init frame id = %q, want the OAuth state", id)
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		var body map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		if body["accountName"] != "me@example.com" || body["a"] == "" {
